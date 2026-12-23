@@ -1,14 +1,15 @@
-# CineSlate 360 – Milestone 1 Data Dictionary
+# CineSlate 360 – Data Dictionary (`Milestones 1 & 2`)
 
-> **Deployment Status:** `Succeeded` (`168/168` initial M1 schema/security via `0AfgL00000jUFSjSAO`; `2/2` formula `BlankAsBlank` update via `0AfgL00000jUM9GSAW`; `5/5` `CineSlate_360` app & visibility via `0AfgL00000jUV1HSAW`; `16/16` FLS/core-field VR hardening via `0AfgL00000jUqDlSAK`; `4/4` `Crew_Member__c` & `Location__c` Sharing Rules via `0AfgL00000jUvq9SAC`) | **API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Booking Object API Name:** `Location_Booking__c` (non-conflicting; preserves existing Train Booking `Booking__c`).
+> **Deployment Status:** `Succeeded` (M1: `0AfgL00000jUFSjSAO`, `0AfgL00000jUM9GSAW`, `0AfgL00000jUV1HSAW`, `0AfgL00000jUqDlSAK`, `0AfgL00000jUvq9SAC`; M2B: `0AfgL00000jVVFKSA4`; M2C: `0AfgL00000jVmsrSAC`, `0AfgL00000jVrEESA0`; M2D: `0AfgL00000jVrMISA0`, `0AfgL00000jVzjdSAC`, `0AfgL00000jW2ETSA0`) | **API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Booking Object API Name:** `Location_Booking__c` (non-conflicting; preserves existing Train Booking `Booking__c`).
 
 ## Verified Deployed Component Summary
 - **Lightning Application (`1`):** `CineSlate_360` (`CineSlate 360`, Standard Navigation, `#1B2234` header branding, 10 tabs: `Home`, `Production__c`, `Shoot_Day__c`, `Crew_Member__c`, `Assignment__c`, `Location__c`, `Location_Booking__c`, `Expense__c`, `Reports`, `Dashboards`; visible in all 4 `CineSlate_*` Permission Sets)
 - **Custom Objects (`7`):** `Production__c`, `Location__c`, `Crew_Member__c`, `Shoot_Day__c`, `Assignment__c`, `Expense__c`, `Location_Booking__c` (`enableReports=true`, `enableSearch=true`, `enableActivities=true`, `enableHistory=true` verified on all 7)
-- **Custom Fields (`108`):** `Production__c` (`17`), `Location__c` (`17`), `Crew_Member__c` (`15`), `Shoot_Day__c` (`14`), `Assignment__c` (`12`), `Expense__c` (`18`), `Location_Booking__c` (`15`)
-- **Relationships & Calculations:** `6` Master-Detail (`writeRequiresMasterRead=true`), `8` Lookup, `6` Roll-Up Summaries, `7` Formulas (`Estimated_Pay__c` and `Estimated_Total_Cost__c` configured with `BlankAsBlank` for accurate rate fallback), `16` Picklists
-- **UI & Validation:** `23` active Validation Rules, `7` Page Layouts, `7` Compact Layouts, `7` Custom Tabs
-- **Security & Sharing:** `4` Permission Sets (`CineSlate_Production_Admin` assigned solely to the authenticated Project Owner), `3` Public Groups, `5` Sharing Criteria Rules (`3` on `Production__c`, `1` on `Crew_Member__c`, `1` on `Location__c`), `1` Custom Permission (`CineSlate_Approve_Expenses`). Runtime user-mode security verification is documented in [Milestone_1_Security_Test_Report.md](./Milestone_1_Security_Test_Report.md).
+- **Custom Fields (`114` Total = `108` M1 + `6` M2B):** `Production__c` (`19`), `Location__c` (`17`), `Crew_Member__c` (`15`), `Shoot_Day__c` (`17`), `Assignment__c` (`12`), `Expense__c` (`19`), `Location_Booking__c` (`15`)
+- **Relationships & Calculations:** `6` Master-Detail (`writeRequiresMasterRead=true`), `9` Lookup (`+1`: `Expense__c.Assigned_Approver__c`), `6` Roll-Up Summaries, `8` Formulas (`+1`: `Shoot_Day__c.Call_Sheet_Due_Tomorrow__c`; `Estimated_Pay__c` and `Estimated_Total_Cost__c` configured with `BlankAsBlank`), `17` Picklists (`+1`: `Production__c.Budget_Alert_Status__c`)
+- **UI & Validation:** `23` active Validation Rules, `7` Page Layouts (`Expense Layout` includes `RelatedProcessHistoryList`), `7` Compact Layouts, `7` Custom Tabs
+- **Workflow Automation & Native Approvals (`M2`):** `7` Deployed Flows (`5 Active`: `Crew_Email_Normalization`, `Shoot_Day_Prep`, `Expense_Submission_Prep` v2, `Production_Budget_Control` v2, `Expense_Approval_Sync`; `2 Draft`: `Assignment_Clash_Prevention`, `Shoot_Day_Call_Sheet_Reminder`), `1` Active Approval Process (`Expense__c.CineSlate_Expense_Approval`), `10` Workflow Field Updates, `3` Workflow Email Alerts (`3` Inactive gated Workflow Email Rules), `1` Custom Notification Type (`CineSlate_Alert_Notification`), `1` Email Folder + `5` Classic Text Email Templates
+- **Security & Sharing:** `4` Permission Sets (`CineSlate_Production_Admin` assigned solely to the authenticated Project Owner), `3` Public Groups, `5` Sharing Criteria Rules (`3` on `Production__c`, `1` on `Crew_Member__c`, `1` on `Location__c`), `1` Custom Permission (`CineSlate_Approve_Expenses`). Runtime user-mode security verification is documented in [Milestone_1_Security_Test_Report.md](./Milestone_1_Security_Test_Report.md) and [Milestone_2_Final_Test_Report.md](./Milestone_2_Final_Test_Report.md).
 
 ## 1. Custom Objects Overview
 
@@ -45,6 +46,8 @@
 | `Completed_Shoot_Days__c` | Completed Shoot Days | Roll-Up Summary (`COUNT`) | Optional | Proposed | Roll-up count of wrapped shoot days. — Target: `Shoot_Day__c.Production__c` (Shoot_Day__c.Status__c equals `Wrapped`) |
 | `Remaining_Budget__c` | Remaining Budget | Formula (Currency) | Optional | Proposed | Calculated remaining production budget. — Formula: `Total_Budget__c - Total_Actual_Spend__c` |
 | `Budget_Utilization_Pct__c` | Budget Utilization (%) | Formula (Percent) | Optional | Proposed | Budget utilization percentage. — Formula: `IF(Total_Budget__c > 0, Total_Actual_Spend__c / Total_Budget__c, 0)` |
+| `Budget_Alert_Status__c` | Budget Alert Status | Restricted Picklist | Default: `Normal`; Values: Normal, Warning, Critical (`trackHistory=true`) | M2B | Flow-managed budget tier (`<80%` Normal, `80%–<100%` Warning, `>=100%` Critical); Admin/Finance Read-Only, Scheduler/Crew Hidden. |
+| `Last_Budget_Alert_Date__c` | Last Budget Alert Date | DateTime | Optional | M2B | Timestamp of latest upward budget threshold escalation notification; Admin/Finance Read-Only, Scheduler/Crew Hidden. |
 | `Logline__c` | Logline | LongTextArea(1000) | Optional | Proposed | Short narrative description. |
 
 **Validation Rules on `Production__c`:**
@@ -124,6 +127,9 @@
 | `Assigned_Crew_Count__c` | Assigned Crew Count | Roll-Up Summary (`COUNT`) | Optional | Proposed | Roll-up summary of assigned active crew. — Target: `Assignment__c.Shoot_Day__c` (Assignment__c.Status__c notEqual `Cancelled, No-Show`) |
 | `Weather_Backup_Plan__c` | Weather Backup Plan | TextArea | Optional | Proposed | Weather contingency summary. |
 | `Shoot_Notes__c` | Shoot Notes | LongTextArea(2000) | Optional | Reconciled | Reconciled unified shoot and call sheet notes. |
+| `Call_Sheet_Reminder_Sent__c` | Call Sheet Reminder Sent | Checkbox | Default: `false` (`trackHistory=true`) | M2B | Automation state flag preventing duplicate call sheet reminders; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
+| `Call_Sheet_Reminder_Sent_At__c` | Call Sheet Reminder Sent At | DateTime | Optional | M2B | Timestamp when reminder notifications dispatched successfully; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
+| `Call_Sheet_Due_Tomorrow__c` | Call Sheet Due Tomorrow | Formula (Checkbox) | Optional | M2B | Formula identifying tomorrow unsent `Scheduled` shoots: `ISPICKVAL(Status__c, "Scheduled") && NOT(Call_Sheet_Reminder_Sent__c) && Shoot_Date__c = TODAY() + 1`. |
 
 **Validation Rules on `Shoot_Day__c`:**
 - `Valid_Day_Number` (Display: `Day_Number__c`): `Day_Number__c <= 0` → *"Day Number must be at least 1."*
@@ -173,7 +179,8 @@
 | `Approval_Status__c` | Approval Status | Picklist | Default: `Draft`; Values: Draft, Submitted, Approved, Paid, Rejected | Reconciled | Metadata required=false with default Draft enables Read-Only FLS on Coordinators while Require_Approval_Status validation prevents blank values. |
 | `Receipt_Attached__c` | Receipt Attached | Checkbox | Default: `false` | Proposed | Receipt attestation flag. |
 | `Submitted_Date__c` | Submitted Date | DateTime | Optional | Reconciled | Approval submission audit timestamp. |
-| `Approved_By__c` | Approved By | Lookup(`User`) | Optional | Reconciled | Optional approver user reference. |
+| `Assigned_Approver__c` | Assigned Approver | Lookup(`User`) | Optional (`trackHistory=true`) | M2B | Validated active Finance Controller / Production Admin target for `CineSlate_Expense_Approval`; Admin/Finance R/E, Scheduler Read-Only, Crew No Access. |
+| `Approved_By__c` | Approved By | Lookup(`User`) | Optional | Reconciled | Actual acting approver synced asynchronously by `CineSlate_Expense_Approval_Sync` from `ProcessInstanceStep.ActorId`. |
 | `Approved_Date__c` | Approved Date | DateTime | Optional | Reconciled | Approval audit timestamp. |
 | `Rejection_Reason__c` | Rejection Reason | TextArea | Optional | Reconciled | Rejection feedback field for M2 notifications. |
 | `Notes__c` | Notes | LongTextArea(1000) | Optional | Proposed | Accounting notes. |
@@ -234,14 +241,13 @@
 - `CineSlate_Scheduler_Coordinator`: All `Production__c` budget/spend/utilization fields, `Shoot_Day__c.Daily_Budget_Cap__c`, `Crew_Member__c` pay rates & `Emergency_Contact_*`, and `Assignment__c` pay/rate/overtime/`Estimated_Pay__c` fields are hidden (`readable=false`). `Expense__c` approval fields (`Approval_Status__c`, `Submitted_Date__c`, `Approved_By__c`, `Approved_Date__c`, `Rejection_Reason__c`) are Read-Only (`editable=false`).
 - `CineSlate_Finance_Controller`: Crew personal contact/PII (`Phone__c`, `Email__c`, `Email_Normalized__c`, `Union_Affiliation__c`, `Emergency_Contact_*`) are hidden (`readable=false`). Operational status and date fields (`Production__c.Status__c`/`Start_Date__c`/`End_Date__c`, `Crew_Member__c.Department__c`/`Primary_Role__c`/`Availability_Status__c`, `Location_Booking__c.Booking_Status__c`/`Start_Date__c`/`End_Date__c`) are Read-Only (`editable=false`).
 
-## 4. Related Milestone 1 Handover Documents & Deferred Boundaries
+## 4. Related Milestone 1 & Milestone 2 Documents & Milestone 3–4 Boundaries
 - **Team Handover Guide:** [TEAM_HANDOVER.md](../TEAM_HANDOVER.md)
-- **Functional Test Report:** [Milestone_1_Functional_Test_Report.md](./Milestone_1_Functional_Test_Report.md)
-- **Security Test Report:** [Milestone_1_Security_Test_Report.md](./Milestone_1_Security_Test_Report.md)
-- **Screenshot Guide:** [Milestone_1_Screenshot_Guide.md](./Milestone_1_Screenshot_Guide.md)
-- **Final Handover Summary:** [Milestone_1_Final_Handover.md](./Milestone_1_Final_Handover.md)
-- **Completion Checklist:** [Milestone_1_Completion_Checklist.md](./Milestone_1_Completion_Checklist.md)
-- **Deferred to Milestones 2–4 (Not Yet Built):** Before-Save `Email_Normalized__c` automation, crew scheduling overlap prevention Flow/Apex, budget enforcement automation, scheduled call sheet reminders, Expense Approval Process & email templates, Apex triggers/service classes (`0` deployed custom Apex classes, `0` CineSlate Flows), and LWC calendar/dashboards.
+- **Milestone 1 Reports:** [Milestone_1_Functional_Test_Report.md](./Milestone_1_Functional_Test_Report.md) | [Milestone_1_Security_Test_Report.md](./Milestone_1_Security_Test_Report.md) | [Milestone_1_Final_Checklist.md](./Milestone_1_Final_Checklist.md)
+- **Milestone 2 Reports:** [Milestone_2_Final_Implementation_Report.md](./Milestone_2_Final_Implementation_Report.md) | [Milestone_2_Final_Test_Report.md](./Milestone_2_Final_Test_Report.md) | [Milestone_2_Notification_Safety_Report.md](./Milestone_2_Notification_Safety_Report.md) | [Milestone_2_Final_Checklist.md](./Milestone_2_Final_Checklist.md)
+- **Screenshot Guides:** [Milestone_1_Screenshot_Guide.md](./Milestone_1_Screenshot_Guide.md) | [Milestone_2_Screenshot_Guide.md](./Milestone_2_Screenshot_Guide.md)
+- **Milestone 3 Apex Handover (Esai Raghava):** [Milestone_3_Esai_Raghava_Handover.md](./Milestone_3_Esai_Raghava_Handover.md)
+- **Remaining Milestones 3–4 Boundaries:** Permanent bulk Apex double-booking trigger (`AssignmentTrigger`), Apex service layer & `>= 75%` unit tests (`M3`), interactive LWC calendar & dashboards (`M4`); org currently maintains `0` deployed Apex classes and `0` Apex triggers.
 
 ## 5. Object Manager & Schema Builder Screenshot Guide
 
@@ -250,7 +256,7 @@
 2. Click the **Object Manager** tab.
 3. In Quick Find, locate each of the 7 CineSlate objects (`Production`, `Location`, `Crew Member`, `Shoot Day`, `Assignment`, `Expense`, `Location Booking`) and open each one to capture:
    - **Details tab:** Capture Object Name, API Name (`__c`), Sharing / Deployment Status, and Track Activities / Allow Reports / Allow Search flags.
-   - **Fields & Relationships tab:** Sort or scroll to capture all custom fields, Master-Detail / Lookup targets, Roll-Up Summaries, and Formula fields (verify exact counts: `17`, `17`, `15`, `14`, `12`, `18`, `15`).
+   - **Fields & Relationships tab:** Sort or scroll to capture all custom fields, Master-Detail / Lookup targets, Roll-Up Summaries, and Formula fields (verify live M1+M2 field counts: `19`, `17`, `15`, `17`, `12`, `19`, `15` = `114` total custom fields).
    - **Validation Rules tab:** Capture all `23` active rules across the 7 objects (`Production`: `4`, `Location`: `1`, `Crew Member`: `3`, `Shoot Day`: `5`, `Assignment`: `2`, `Expense`: `4`, `Location Booking`: `4`).
    - **Page Layouts / Compact Layouts tabs:** Confirm the custom layout and compact layout assignment are listed.
 4. *(Protection Proof)* Also search `Booking` in Object Manager and capture `Booking__c` showing its `PNR` Name field and `Train__c` / `Passenger__c` Master-Detail fields remain completely intact alongside `Location_Booking__c`.

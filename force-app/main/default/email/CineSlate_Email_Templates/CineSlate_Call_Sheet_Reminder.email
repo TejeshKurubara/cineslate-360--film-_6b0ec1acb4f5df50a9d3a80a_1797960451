@@ -1,0 +1,19 @@
+Hello,
+
+This is your advance Call Sheet Reminder for tomorrow's scheduled CineSlate 360 Shoot Day.
+
+Shoot Day: {!Shoot_Day__c.Name} (Day #{!Shoot_Day__c.Day_Number__c})
+Production: {!Shoot_Day__c.Production__c}
+Shoot Date: {!Shoot_Day__c.Shoot_Date__c}
+Scheduled Window (Org TZ - America/Los_Angeles): {!Shoot_Day__c.Start_Time__c} to {!Shoot_Day__c.End_Time__c}
+Primary Location: {!Shoot_Day__c.Primary_Location__c}
+Unit Type: {!Shoot_Day__c.Unit_Type__c}
+Scenes Scheduled: {!Shoot_Day__c.Scene_Numbers__c}
+Weather Backup Plan: {!Shoot_Day__c.Weather_Backup_Plan__c}
+Call Sheet Notes: {!Shoot_Day__c.Shoot_Notes__c}
+
+View Shoot Day Details in Salesforce:
+{!Shoot_Day__c.Link}
+
+Regards,
+CineSlate 360 Production Command Center

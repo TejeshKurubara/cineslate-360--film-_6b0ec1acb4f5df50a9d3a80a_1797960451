@@ -1,0 +1,17 @@
+Hello,
+
+Your submitted CineSlate 360 production expense has been rejected and unlocked for correction and resubmission.
+
+Expense Number: {!Expense__c.Name}
+Production: {!Expense__c.Production__c}
+Category: {!Expense__c.Category__c}
+Description: {!Expense__c.Description__c}
+Amount: {!Expense__c.Amount__c}
+Approval Status: {!Expense__c.Approval_Status__c}
+Rejection Reason: {!Expense__c.Rejection_Reason__c}
+
+Review and update Expense Record:
+{!Expense__c.Link}
+
+Regards,
+CineSlate 360 Production Command Center

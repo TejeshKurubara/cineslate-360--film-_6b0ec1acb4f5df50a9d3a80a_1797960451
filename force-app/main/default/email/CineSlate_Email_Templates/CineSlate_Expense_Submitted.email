@@ -1,0 +1,19 @@
+Hello,
+
+A CineSlate 360 production expense has been submitted for your approval review.
+
+Expense Number: {!Expense__c.Name}
+Production: {!Expense__c.Production__c}
+Category: {!Expense__c.Category__c}
+Description: {!Expense__c.Description__c}
+Expense Date: {!Expense__c.Expense_Date__c}
+Amount: {!Expense__c.Amount__c}
+Vendor: {!Expense__c.Vendor_Name__c}
+Receipt Attached: {!Expense__c.Receipt_Attached__c}
+Submitted Date: {!Expense__c.Submitted_Date__c}
+
+Please review and act on this request in Salesforce:
+{!Expense__c.Link}
+
+Regards,
+CineSlate 360 Production Command Center

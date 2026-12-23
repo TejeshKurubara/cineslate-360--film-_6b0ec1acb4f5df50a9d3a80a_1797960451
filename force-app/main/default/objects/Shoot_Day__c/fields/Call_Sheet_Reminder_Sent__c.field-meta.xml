@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Sheet_Reminder_Sent__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>Automation state flag preventing duplicate call sheet reminders for upcoming Shoot Days.</description>
+    <inlineHelpText>System-managed flag checked automatically after call sheet reminders are dispatched.</inlineHelpText>
+    <label>Call Sheet Reminder Sent</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

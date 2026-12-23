@@ -1,0 +1,16 @@
+Hello,
+
+A CineSlate 360 budget threshold alert has been triggered for the following production:
+
+Production: {!Production__c.Name} ({!Production__c.Production_Code__c})
+Budget Alert Status: {!Production__c.Budget_Alert_Status__c}
+Total Approved Budget: {!Production__c.Total_Budget__c}
+Total Actual Spend: {!Production__c.Total_Actual_Spend__c}
+Remaining Budget: {!Production__c.Remaining_Budget__c}
+Budget Utilization: {!Production__c.Budget_Utilization_Pct__c}
+
+Review Production Budget in Salesforce:
+{!Production__c.Link}
+
+Regards,
+CineSlate 360 Production Command Center

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Notifies production leadership when approved/paid spending reaches Warning (80%+) or Critical (100%+) utilization.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CineSlate Budget Alert</name>
+    <style>none</style>
+    <subject>Budget {!Production__c.Budget_Alert_Status__c} Alert: {!Production__c.Name} ({!Production__c.Budget_Utilization_Pct__c})</subject>
+    <type>text</type>
+</EmailTemplate>

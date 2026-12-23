@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <customErrors>
+        <name>Block_Overlapping_Assignment</name>
+        <label>Block Overlapping Assignment</label>
+        <locationX>50</locationX>
+        <locationY>503</locationY>
+        <customErrorMessages>
+            <errorMessage>Crew scheduling clash detected with active Assignment {!Get_Overlapping_Assignment.Name}.</errorMessage>
+            <fieldSelection>Start_Time__c</fieldSelection>
+            <isFieldError>true</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Report_Clash_Query_Fault</name>
+        <label>Report Clash Query Fault</label>
+        <locationX>314</locationX>
+        <locationY>395</locationY>
+        <customErrorMessages>
+            <errorMessage>Unable to verify crew scheduling availability: {!$Flow.FaultMessage}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Evaluate_Clash_Result</name>
+        <label>Evaluate Clash Result</label>
+        <locationX>182</locationX>
+        <locationY>395</locationY>
+        <defaultConnectorLabel>No Overlap Found</defaultConnectorLabel>
+        <rules>
+            <name>Overlap_Detected</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Overlapping_Assignment</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Block_Overlapping_Assignment</targetReference>
+            </connector>
+            <label>Overlap Detected</label>
+        </rules>
+    </decisions>
+    <description>INACTIVE interim Milestone 2 reference Flow demonstrating single-record before-save crew DateTime clash prevention (excludes Cancelled/No-Show, excludes self on update, permits back-to-back shifts). Known limitation: same-transaction intra-batch clashes require Milestone 3 bulk Apex; permanent double-booking trigger belongs exclusively to Esai Raghava (Milestone 3).</description>
+    <environments>Default</environments>
+    <interviewLabel>CineSlate Assignment Clash Prevention {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CineSlate Assignment Clash Prevention</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Overlapping_Assignment</name>
+        <label>Get Overlapping Assignment</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Evaluate_Clash_Result</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Report_Clash_Query_Fault</targetReference>
+        </faultConnector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Crew_Member__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Crew_Member__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Cancelled</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>No-Show</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Start_Time__c</field>
+            <operator>LessThan</operator>
+            <value>
+                <elementReference>$Record.End_Time__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>End_Time__c</field>
+            <operator>GreaterThan</operator>
+            <value>
+                <elementReference>$Record.Start_Time__c</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>Id</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Assignment__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Overlapping_Assignment</targetReference>
+        </connector>
+        <filterFormula>NOT(ISPICKVAL({!$Record.Status__c}, "Cancelled")) &amp;&amp; NOT(ISPICKVAL({!$Record.Status__c}, "No-Show")) &amp;&amp; NOT(ISBLANK({!$Record.Crew_Member__c})) &amp;&amp; NOT(ISBLANK({!$Record.Start_Time__c})) &amp;&amp; NOT(ISBLANK({!$Record.End_Time__c})) &amp;&amp; (ISNEW() || ISCHANGED({!$Record.Crew_Member__c}) || ISCHANGED({!$Record.Start_Time__c}) || ISCHANGED({!$Record.End_Time__c}) || ISCHANGED({!$Record.Status__c}))</filterFormula>
+        <object>Assignment__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

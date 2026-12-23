@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Set_Normalized_Email</name>
+        <label>Set Normalized Email</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Email_Normalized__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>fxNormalizedEmail</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Check_Email_Present</name>
+        <label>Check Email Present</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>Blank Email - Skip</defaultConnectorLabel>
+        <rules>
+            <name>Email_Is_Not_Blank</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Email__c</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Set_Normalized_Email</targetReference>
+            </connector>
+            <label>Email Is Not Blank</label>
+        </rules>
+    </decisions>
+    <description>Normalizes Crew_Member__c.Email__c using LOWER(TRIM()) into Email_Normalized__c before validation and case-insensitive unique index enforcement while preserving PII field-level security.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxNormalizedEmail</name>
+        <dataType>String</dataType>
+        <expression>LOWER(TRIM({!$Record.Email__c}))</expression>
+    </formulas>
+    <interviewLabel>CineSlate Crew Email Normalization {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CineSlate Crew Email Normalization</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Email_Present</targetReference>
+        </connector>
+        <filterFormula>NOT(ISBLANK({!$Record.Email__c})) &amp;&amp; (ISNEW() || ISCHANGED({!$Record.Email__c}) || ISBLANK({!$Record.Email_Normalized__c}) || {!$Record.Email_Normalized__c} != LOWER(TRIM({!$Record.Email__c})))</filterFormula>
+        <object>Crew_Member__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

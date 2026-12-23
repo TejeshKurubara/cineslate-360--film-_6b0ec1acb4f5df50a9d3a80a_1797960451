@@ -77,6 +77,10 @@
                 <behavior>Readonly</behavior>
                 <field>Total_Shoot_Days__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Budget_Alert_Status__c</field>
+            </layoutItems>
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
@@ -90,6 +94,10 @@
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>Budget_Utilization_Pct__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>Last_Budget_Alert_Date__c</field>
             </layoutItems>
         </layoutColumns>
         <style>TwoColumnsTopToBottom</style>
