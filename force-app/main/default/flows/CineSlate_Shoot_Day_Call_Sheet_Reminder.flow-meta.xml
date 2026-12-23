@@ -240,7 +240,7 @@
             <label>Ready For Controlled Bell</label>
         </rules>
     </decisions>
-    <description>INACTIVE Scheduled Flow until recipient safety &amp; schedule gate approval in Phase M2D. Evaluates Shoot_Day__c records matching Call_Sheet_Due_Tomorrow__c = true (Scheduled, unsent, tomorrow in org TZ America/Los_Angeles), deduplicates active assigned crew user recipients, dispatches controlled in-app CineSlate_Alert_Notification (zero real emails), and stamps Call_Sheet_Reminder_Sent__c only after dispatch succeeds.</description>
+    <description>ACTIVE Scheduled Flow. Schedules daily at 06:00 AM America/Los_Angeles (Metadata startTime 06:00:00.000Z = 14:00:00 UTC / 19:30 IST PST; 13:00:00 UTC / 18:30 IST PDT). Evaluates Call_Sheet_Due_Tomorrow__c = true, deduplicates active crew user recipients, dispatches in-app CineSlate_Alert_Notification (zero SMTP emails), and stamps Call_Sheet_Reminder_Sent__c only after dispatch succeeds.</description>
     <environments>Default</environments>
     <formulas>
         <name>fxReminderBody</name>
@@ -494,11 +494,11 @@
         <schedule>
             <frequency>Daily</frequency>
             <startDate>2026-12-23</startDate>
-            <startTime>14:00:00.000Z</startTime>
+            <startTime>06:00:00.000Z</startTime>
         </schedule>
         <triggerType>Scheduled</triggerType>
     </start>
-    <status>Draft</status>
+    <status>Active</status>
     <variables>
         <name>colCrewIds</name>
         <dataType>String</dataType>
