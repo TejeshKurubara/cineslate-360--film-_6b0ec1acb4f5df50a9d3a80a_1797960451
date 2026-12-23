@@ -564,9 +564,9 @@ private class CineSlate_M2D_ApprovalVerificationTest {
         System.assertEquals(false, sdMissingCheck.Call_Sheet_Reminder_Sent__c);
         System.assertEquals(null, sdMissingCheck.Call_Sheet_Reminder_Sent_At__c);
 
-        // Confirm Flow 7 stays Draft (Inactive), Org TZ remains America/Los_Angeles, Train Booking Flow Active
+        // Confirm Flow 7 is Active (06:00 AM America/Los_Angeles daily), Org TZ remains America/Los_Angeles, Train Booking Flow Active
         FlowDefinitionView reminderFlow = [SELECT ApiName, IsActive, TriggerType FROM FlowDefinitionView WHERE ApiName = 'CineSlate_Shoot_Day_Call_Sheet_Reminder' LIMIT 1];
-        System.assertEquals(false, reminderFlow.IsActive, 'Scheduled Call Sheet Reminder must stay Draft until explicit approval');
+        System.assertEquals(true, reminderFlow.IsActive, 'Scheduled Call Sheet Reminder must be Active after owner activation approval');
         FlowDefinitionView trainFlow = [SELECT IsActive FROM FlowDefinitionView WHERE ApiName = 'Passenger_Registration_Flow' LIMIT 1];
         System.assertEquals(true, trainFlow.IsActive);
         System.assertEquals(PROD_TZ, [SELECT TimeZoneSidKey FROM Organization LIMIT 1].TimeZoneSidKey);

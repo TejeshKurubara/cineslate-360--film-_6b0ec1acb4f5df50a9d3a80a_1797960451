@@ -398,7 +398,7 @@ private class CineSlate_M2_E2E_IntegrationTest {
             'CineSlate_Production_Budget_Control' => true,
             'CineSlate_Expense_Approval_Sync' => true,
             'CineSlate_Assignment_Clash_Prevention' => false,
-            'CineSlate_Shoot_Day_Call_Sheet_Reminder' => false,
+            'CineSlate_Shoot_Day_Call_Sheet_Reminder' => true,
             'Passenger_Registration_Flow' => true
         };
         for (FlowDefinitionView fd : [SELECT ApiName, IsActive FROM FlowDefinitionView WHERE ApiName IN :expectedFlows.keySet()]) {

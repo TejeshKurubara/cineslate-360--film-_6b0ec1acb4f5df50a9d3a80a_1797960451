@@ -755,7 +755,7 @@ private class CineSlate_M2C_FlowVerificationTest {
             'CineSlate_Production_Budget_Control' => true,
             'CineSlate_Assignment_Clash_Prevention' => false,
             'CineSlate_Expense_Approval_Sync' => true,
-            'CineSlate_Shoot_Day_Call_Sheet_Reminder' => false,
+            'CineSlate_Shoot_Day_Call_Sheet_Reminder' => true,
             'Passenger_Registration_Flow' => true
         };
         Map<String, Boolean> actualFlows = new Map<String, Boolean>();
