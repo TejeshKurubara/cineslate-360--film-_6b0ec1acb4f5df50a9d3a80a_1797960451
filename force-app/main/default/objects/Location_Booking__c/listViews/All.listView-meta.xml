@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>All</fullName>
+    <columns>NAME</columns>
+    <columns>Production__c</columns>
+    <columns>Location__c</columns>
+    <columns>Shoot_Day__c</columns>
+    <columns>Booking_Status__c</columns>
+    <columns>Start_Date__c</columns>
+    <columns>End_Date__c</columns>
+    <columns>Booking_Days__c</columns>
+    <columns>Permit_Status__c</columns>
+    <columns>Estimated_Total_Cost__c</columns>
+    <filterScope>Everything</filterScope>
+    <label>All Location Bookings</label>
+    <language>en_US</language>
+    <sharedTo>
+        <allInternalUsers></allInternalUsers>
+    </sharedTo>
+</ListView>
