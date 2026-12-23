@@ -1,0 +1,19 @@
+# CineSlate 360 – Milestone 1 Final Deliverable Checklist
+
+> **Target Org Alias:** `CineSlateDev` (`API 68.0`) | **Owner:** Tejesh Kurubara | **Git Branch Baseline:** `main` / `milestone-1` (`2cb63c7`)  
+> **Official Document Availability Note:** Local `requirements/` contains `0` PDF files; all items below map against the externally reviewed requirements summary confirmed across Phases 1A–1E rather than claiming direct local inspection of unavailable PDFs. SkillWallet external portal submission/evaluation is not claimed as completed by this workspace audit.
+
+---
+
+## 1. Milestone 1 Traceability Matrix
+
+| Reconciled Requirement Area | Metadata & Org Configuration | Runtime Verification Evidence | Source Location (`force-app/`) | Screenshot & Remaining Dependency | Status |
+| :--- | :--- | :--- | :--- | :--- | :---: |
+| **1.1 Environment & `Booking__c` Conflict Resolution** | `Location_Booking__c` isolates venue bookings; Train Booking (`Booking__c`, `Train__c`, `Passenger__c`, `Train_Booking_Management`, `Passenger_Registration_Flow`, `Fare_Editor`, `Valid_Age`) 100% untouched | `TRAIN_RECS|Train=2|Pass=1|Bkg=0`; `CineSlate_M2C_FlowVerificationTest` & `m2e_baseline_audit.apex` | `objects/Location_Booking__c/` | [Milestone_1_Screenshot_Guide.md](./Milestone_1_Screenshot_Guide.md) Sec 11 (`[ ] Pending`) | **Tech Done** |
+| **1.2 Custom Objects & Core UI** | `7` Custom Objects (`Production__c`, `Location__c`, `Crew_Member__c`, `Shoot_Day__c`, `Assignment__c`, `Expense__c`, `Location_Booking__c`), `108` M1 fields (`114` after M2B), `7` Tabs, `7` Layouts, `7` Compact Layouts | Deployed via `0AfgL00000jUFSjSAO` (`168/168`); live `TOTAL_CINESLATE_CUSTOM_FIELDS=114`; `CS_RECS=22` demo rows intact | `objects/`, `tabs/`, `layouts/` | [Milestone_1_Screenshot_Guide.md](./Milestone_1_Screenshot_Guide.md) Sec 2–4 (`[ ] Pending`) | **Tech Done** |
+| **1.3 Relationships, Formulas, Roll-Ups & VRs** | `6` Master-Detail, `8` M1 Lookups (`9` post-M2B), `6` Roll-Up Summaries, `7` M1 Formulas (`8` post-M2B), `23` active Validation Rules | M1 Functional Report (`BlankAsBlank` fix `0AfgL00000jUM9GSAW`, core VR `0AfgL00000jUqDlSAK`, `20/20` M1 + post-M2E regression `0AfgL00000jVcK2SAK`) | `objects/*/fields/`, `objects/*/validationRules/` | Schema Builder + VRs `[ ] Pending` | **Tech Done** |
+| **1.4 Security, Sharing & Custom Permission** | `4` Permission Sets (`Admin`, `Finance`, `Scheduler`, `Crew Read Only`), `3` Public Groups, `5` Sharing Criteria Rules (`0AfgL00000jUvq9SAC`), `1` Custom Permission (`CineSlate_Approve_Expenses`), `0` leftover `Standard Platform User` FieldPermissions | M1 Security Report (`0AfgL00000jUyBJSA0`) + M2 `AccessLevel.USER_MODE` regression (`0AfgL00000jVcK2SAK`); `TEMP_ACTIVE_USERS=0` | `permissionsets/`, `groups/`, `sharingRules/`, `customPermissions/` | Sharing/PermSets/Groups screenshots `[ ] Pending` | **Tech Done** |
+| **1.5 `CineSlate_360` Lightning App** | `CineSlate_360` (`Standard` navigation, `#1B2234`, `10` tabs, visible across all `4` PermSets); `CineSlate_Production_Admin` assigned solely to Project Owner | Deployed `0AfgL00000jUV1HSAW`; live `APP_CS=1` | `applications/CineSlate_360.app-meta.xml` | Lightning App screenshot `[ ] Pending` | **Tech Done** |
+| **1.6 Documentation & GitHub Baseline** | Data Dictionary (`114` total post-M2), Functional/Security Test Reports, Screenshot Guide, `TEAM_HANDOVER.md`, `.gitignore` hardened | Committed & pushed on `main` / `milestone-1` (`2cb63c7`); zero secrets | `docs/`, `README.md`, `TEAM_HANDOVER.md` | Manual screenshot capture only remaining item | **Done (Manual Captures Pending)** |
+
+> **Audit Status Summary:** All Milestone 1 technical build, security hardening, and verification deliverables are **complete** and preserved untouched through M2E. Only **manual UI screenshot capture** ([Milestone_1_Screenshot_Guide.md](./Milestone_1_Screenshot_Guide.md)) and external SkillWallet submission remain.

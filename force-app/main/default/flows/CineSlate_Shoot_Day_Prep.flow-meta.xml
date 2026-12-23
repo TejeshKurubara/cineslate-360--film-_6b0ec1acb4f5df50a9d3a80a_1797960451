@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Reset_Reminder_State</name>
+        <label>Reset Reminder State</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Reminder_Sent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Reminder_Sent_At__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Verify_Reset_Needed</name>
+        <label>Verify Reset Needed</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>No Reset Required</defaultConnectorLabel>
+        <rules>
+            <name>Reset_For_Upcoming_Reschedule</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Call_Sheet_Reminder_Sent__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>fxIsFutureRescheduleEligible</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Reset_Reminder_State</targetReference>
+            </connector>
+            <label>Reset For Upcoming Reschedule</label>
+        </rules>
+    </decisions>
+    <description>Resets Call_Sheet_Reminder_Sent__c and Call_Sheet_Reminder_Sent_At__c on Shoot_Day__c before save only when a previously notified shoot is rescheduled to a future date/time or reopened to Scheduled, avoiding unnecessary writes and preserving M1 date/time validation.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxIsFutureRescheduleEligible</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISPICKVAL({!$Record.Status__c}, "Wrapped")) &amp;&amp; NOT(ISPICKVAL({!$Record.Status__c}, "Cancelled")) &amp;&amp; NOT(ISBLANK({!$Record.Shoot_Date__c})) &amp;&amp; {!$Record.Shoot_Date__c} &gt;= TODAY()</expression>
+    </formulas>
+    <interviewLabel>CineSlate Shoot Day Prep {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CineSlate Shoot Day Prep</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Verify_Reset_Needed</targetReference>
+        </connector>
+        <filterFormula>{!$Record.Call_Sheet_Reminder_Sent__c} = TRUE &amp;&amp; NOT(ISPICKVAL({!$Record.Status__c}, "Wrapped")) &amp;&amp; NOT(ISPICKVAL({!$Record.Status__c}, "Cancelled")) &amp;&amp; NOT(ISBLANK({!$Record.Shoot_Date__c})) &amp;&amp; {!$Record.Shoot_Date__c} &gt;= TODAY() &amp;&amp; (ISCHANGED({!$Record.Shoot_Date__c}) || ISCHANGED({!$Record.Start_Time__c}) || ISCHANGED({!$Record.End_Time__c}) || (ISCHANGED({!$Record.Status__c}) &amp;&amp; ISPICKVAL({!$Record.Status__c}, "Scheduled")))</filterFormula>
+        <object>Shoot_Day__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

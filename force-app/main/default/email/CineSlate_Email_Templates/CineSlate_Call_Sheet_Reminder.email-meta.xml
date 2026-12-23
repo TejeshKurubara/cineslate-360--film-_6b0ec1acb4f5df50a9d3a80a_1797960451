@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<EmailTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <available>true</available>
+    <description>Call sheet reminder template for scheduled next-day Shoot Days and assigned crew.</description>
+    <encodingKey>UTF-8</encodingKey>
+    <name>CineSlate Call Sheet Reminder</name>
+    <style>none</style>
+    <subject>Call Sheet Reminder: {!Shoot_Day__c.Name} on {!Shoot_Day__c.Shoot_Date__c}</subject>
+    <type>text</type>
+</EmailTemplate>
