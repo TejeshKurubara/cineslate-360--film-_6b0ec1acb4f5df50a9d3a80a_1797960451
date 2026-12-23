@@ -2,12 +2,13 @@
 
 > **Milestone 3 Owner:** Esai Raghava | **Milestone 1–2 Owner:** Tejesh Kurubara | **Target Org:** `CineSlateDev` (`API 68.0`)  
 > **Primary GitHub Repository:** `https://github.com/TejeshKurubara/cineslate-360--film-_6b0ec1acb4f5df50a9d3a80a_1797960451.git`  
-> **Branch Workflow:** Branch `milestone-3` from updated `main` after M2 PR merge (currently `milestone-2` holds verified M1+M2 metadata).
+> **Current Git Baseline (`main` / `fix/m1-m2-list-views`):** GitHub `origin/main` is at `7a20004` (`Merge pull request #1 from TejeshKurubara/milestone-2`, integrating `b204b6b`); post-integration list view fix commit `900e580` (`fix: complete CineSlate 360 list views and verification evidence`, deployed via `0AfgL00000jZjraSAC`) sits on `fix/m1-m2-list-views` awaiting push/PR merge into `main`, after which `milestone-3` must be fast-forwarded to merged `main` before M3 coding begins.
 
 ---
 
 ## 1. Current Deployed Baseline Entering Milestone 3
 - **Org Cleanliness for Apex:** `0` Custom Apex Classes (`APEX_CLASSES=0`) and `0` Custom Apex Triggers (`APEX_TRIGGERS=0`) are currently deployed in `CineSlateDev`. Verified M2 test classes live cleanly outside `force-app/` in [verification/tests/](../verification/tests/README.md).
+- **Verified List Views & Demo Baseline (`0AfgL00000jZjraSAC`):** All `7` `All` list views (`Production__c`, `Shoot_Day__c`, `Crew_Member__c`, `Assignment__c`, `Location__c`, `Location_Booking__c`, `Expense__c`) are live and pinned across all `22` verified demo records (`2, 3, 3, 5, 2, 2, 5`); see [CineSlate360_List_View_Verification_Report.md](./CineSlate360_List_View_Verification_Report.md).
 - **Schema (`7` Custom Objects, `114` Custom Fields):** See complete field API catalog in [CineSlate360_Data_Dictionary.md](./CineSlate360_Data_Dictionary.md):
   1. `Production__c` (`19` fields; `Name` = Text): `Start_Date__c`, `End_Date__c` *(use `End_Date__c` for M3 date bounds)*, `Actual_Wrap_Date__c`, `Total_Budget__c`, `Total_Actual_Spend__c`, `Pending_Expense_Amount__c`, `Remaining_Budget__c`, `Budget_Utilization_Pct__c`, `Budget_Alert_Status__c` (`Normal`/`Warning`/`Critical`), `Last_Budget_Alert_Date__c`, `Total_Shoot_Days__c`, `Completed_Shoot_Days__c`, `Producer__c`, `Status__c`, `Production_Code__c`, `Production_Type__c`, `Genre__c`, `Contingency_Reserve__c`, `Logline__c`.
   2. `Location__c` (`17` fields; `Name` = Text): `Location_Code__c`, `Location_Type__c`, `Status__c`, `Daily_Rate__c`, `Permit_Required__c`, `Power_Available__c`, `Max_Capacity__c`, `Parking_Capacity__c`, address/contact fields.
