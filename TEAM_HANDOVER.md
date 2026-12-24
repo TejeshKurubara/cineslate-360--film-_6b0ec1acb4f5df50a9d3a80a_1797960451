@@ -1,6 +1,6 @@
 # CineSlate 360 – Team Handover Guide
 
-> **Primary GitHub Repository:** `https://github.com/TejeshKurubara/cineslate-360--film-_6b0ec1acb4f5df50a9d3a80a_1797960451.git` | **Salesforce API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Current Baseline:** `Milestones 1 & 2 Complete (Ready for Milestone 3)`
+> **Primary GitHub Repository:** `https://github.com/TejeshKurubara/cineslate-360--film-_6b0ec1acb4f5df50a9d3a80a_1797960451.git` | **Salesforce API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Current Baseline:** `Milestones 1, 2 & 3 Org-Deployed (Ready for M3 PR Merge & Milestone 4)`
 
 ---
 
@@ -136,8 +136,8 @@ All `7` Custom Objects, **`114` Custom Fields** (`108` M1 + `6` M2), `6` Master-
 | :--- | :--- | :--- | :--- |
 | **Milestone 1** *(Owner: Tejesh Kurubara)* | 7 Objects, 108 M1 Fields, 6 M-D, 8 Lookups, 6 Roll-Ups, 7 Formulas, 23 Validation Rules, `CineSlate_360` App, 4 PermSets, 3 Groups, 5 Sharing Rules | **Technical Implementation Complete** *(Manual UI screenshots pending)* | `milestone-1` |
 | **Milestone 2** *(Owner: Tejesh Kurubara)* | 6 M2 Support Fields (`114` total), 7 Flows (`5 Active`, `2 Draft`), Active `CineSlate_Expense_Approval`, 10 WorkflowFieldUpdates, 3 Email Alerts (`3` Inactive Rules), `CineSlate_Alert_Notification`, 5 Email Templates, Preserved E2E Tests (`10/10`) | **Technical Implementation Complete** *(Pending PR review + owner activation/screenshot capture)* | `milestone-2` |
-| **Milestone 3** *(Owner: Esai Raghava)* | Bulk-safe Apex Triggers (`AssignmentTrigger` owning permanent double-booking prevention) & Service Classes + Unit Tests (`>= 75%` coverage) | Pending M3 Start — See [Milestone_3_Esai_Raghava_Handover.md](./docs/Milestone_3_Esai_Raghava_Handover.md) | `milestone-3` |
-| **Milestone 4** | Interactive LWC Shoot Calendar, Date Navigation, Filtering/Search, Executive/Budget/Crew Dashboards & Reports Refresh | Pending M4 Owner | `milestone-4` |
+| **Milestone 3** *(Owner: Esai Raghava)* | Bulk-safe Apex Triggers (`ProductionTrigger`, `ShootDayTrigger`, `AssignmentTrigger`), Handlers & Services (`AssignmentService` with permanent double-booking prevention & `WITH SYSTEM_MODE`, `ProductionService`, `CallSheetService`, `CineSlateConstants`) + `17/17` Unit Tests (`98%` Org Coverage) | **Technical Implementation & Org Deployment Complete (`0AfgL00000je6T1SAI`)** *(Authorized commit/push, PR, manual screenshots & SkillWallet submit open)* — See [Milestone_4_Nitin_Singh_Handover.md](./docs/Milestone_4_Nitin_Singh_Handover.md) | `milestone-3` |
+| **Milestone 4** *(Owner: Nitin Singh)* | Interactive Shoot Calendar LWC, Date Navigation, Filtering/Search, Executive/Budget/Crew Dashboards & Reports Refresh | Ready After M3 PR Merge — See [Milestone_4_Nitin_Singh_Handover.md](./docs/Milestone_4_Nitin_Singh_Handover.md) | `milestone-4` |
 
 ---
 
@@ -189,3 +189,17 @@ All `7` Custom Objects, **`114` Custom Fields** (`108` M1 + `6` M2), `6` Master-
 - [Milestone_2_Screenshot_Guide.md](./docs/Milestone_2_Screenshot_Guide.md)
 - [Milestone_3_Esai_Raghava_Handover.md](./docs/Milestone_3_Esai_Raghava_Handover.md)
 - [Preserved Verification Tests](./verification/tests/README.md)
+
+### Milestone 3 Reference & Milestone 4 Handover Documents
+- [Milestone_3_Requirements_Mapping.md](./docs/Milestone_3_Requirements_Mapping.md)
+- [Milestone_3_Apex_Architecture.md](./docs/Milestone_3_Apex_Architecture.md)
+- [Milestone_3_Business_Logic.md](./docs/Milestone_3_Business_Logic.md)
+- [Milestone_3_Bulkification_Report.md](./docs/Milestone_3_Bulkification_Report.md)
+- [Milestone_3_Unit_Test_Report.md](./docs/Milestone_3_Unit_Test_Report.md)
+- [Milestone_3_Code_Coverage_Report.md](./docs/Milestone_3_Code_Coverage_Report.md)
+- [Milestone_3_Deployment_Report.md](./docs/Milestone_3_Deployment_Report.md)
+- [Milestone_3_Security_Verification_Report.md](./docs/Milestone_3_Security_Verification_Report.md)
+- [Milestone_3_Screenshot_Guide.md](./docs/Milestone_3_Screenshot_Guide.md)
+- [Milestone_3_Final_Completion_Report.md](./docs/Milestone_3_Final_Completion_Report.md)
+- [Milestone_4_Nitin_Singh_Handover.md](./docs/Milestone_4_Nitin_Singh_Handover.md)
+- [evidence/milestone-3/README.md](./evidence/milestone-3/README.md)
