@@ -278,3 +278,29 @@
 ### C. Sharing Settings & Security Verification Screenshots
 1. **Setup -> Sharing Settings:** Capture the Organization-Wide Defaults table showing `Production` (`Private`), `Location` (`Public Read Only`), `Crew Member` (`Public Read Only`), and `Controlled by Parent` on `Shoot Day`, `Assignment`, `Expense`, and `Location Booking` — alongside unchanged `Booking`, `Passenger`, and `Train`. Scroll down to capture all `5` criteria rules: `Production` (`Share_Productions_With_Finance`, `Share_Productions_With_Schedulers`, `Share_Productions_With_Crew`), `Crew Member` (`Share_Crew_With_Finance`), and `Location` (`Share_Locations_With_Schedulers`).
 2. **Setup -> Permission Sets / Public Groups / Custom Permissions:** Capture the 4 `CineSlate_*` Permission Sets, `CineSlate_Production_Admin` assigned solely to the authenticated Project Owner, the 3 `CineSlate_*` Public Groups, and `CineSlate_Approve_Expenses`.
+
+---
+
+## 6. Milestone 4 Layer Additions (Interactive Calendar, Command Center & Analytics)
+
+### A. Apex Classes (`CineSlateCalendarController` + Test)
+| Class | Sharing & Execution Mode | Primary Responsibility |
+| :--- | :--- | :--- |
+| `CineSlateCalendarController` | `public with sharing` + `WITH USER_MODE` / `AccessLevel.USER_MODE` | Cacheable (`@AuraEnabled(cacheable=true)`) `getCalendarContext`, bounded `getCalendarData` (max `95` days, overnight overlap, crew exclusion of `Cancelled`/`No-Show`), and FLS-gated `getCommandCenterSummary` |
+| `CineSlateCalendarControllerTest` | `@IsTest(SeeAllData=false)` | `5/5` methods covering Monthly/Weekly/Overnight, multi-filters/search, FLS & Private sharing isolation (`Finance`, `Scheduler`, `Crew Read Only`), negative access/range checks, `205`-row bulk (`95.26%` controller coverage) |
+
+### B. Lightning Web Components, AppPage, Tab & App Navigation
+| Component / Asset | API Name | Placement & Security Notes |
+| :--- | :--- | :--- |
+| Interactive Shoot Calendar LWC | `c:cineSlateShootCalendar` | Hosted inside `c:cineSlateCommandCenter`; Monthly/Weekly calendar grids, Jump-to-Date, Production/Crew/Status/Search filters, Overnight spill cards, Roster Detail modal |
+| Command Center LWC | `c:cineSlateCommandCenter` | KPI ribbon, FLS-protected Budget Overview (`canViewBudget`), Quick Nav (`Expenses` hidden when `!canViewExpenses`), Production/Upcoming tables, Refresh All |
+| Lightning App Page | `CineSlate_Command_Center` | `AppPage` (`flexipage:defaultAppHomeTemplate`) |
+| Custom Tab | `CineSlate_Command_Center` | Exposed in `CineSlate_360.app-meta.xml` right after `standard-home` (`11` tabs total); visible on all `4` CineSlate Permission Sets |
+
+### C. Custom Report Types, Native Reports & Dynamic Dashboards
+- **Custom Report Types (`5`):** `CineSlate_Productions_Summary`, `CineSlate_Productions_With_Expenses`, `CineSlate_Productions_With_Shoot_Days`, `CineSlate_Productions_With_Assignments`, `CineSlate_Crew_With_Assignments` (Scheduling/Crew report types exclude budget caps, pay rates, and Crew PII).
+- **Finance & Executive Folder (`CineSlate_Finance_Executive_Reports` — shared to `CineSlate_Finance_Team` View):** `Production_Budget_vs_Actual`, `Budget_Utilization_Overview`, `Budget_Variance_Analysis`, `Expenses_by_Category`, `Expenses_by_Approval_Status`, `Production_Status_Summary`.
+- **Scheduling & Crew Folder (`CineSlate_Scheduling_Crew_Reports` — shared to Finance, Scheduler & Crew View):** `Upcoming_Shoot_Days`, `Shoot_Day_Status_Breakdown`, `Crew_Assignments_by_Production`, `Crew_Assignments_by_Status`, `Crew_Utilization_and_Scheduling`.
+- **Dynamic Dashboards (`<dashboardType>LoggedInUser</dashboardType>`):**
+  - `CineSlate_Executive_Dashboard` & `CineSlate_Budget_Monitoring_Dashboard` (Folder: `CineSlate_Executive_Finance_Dashboards` -> `CineSlate_Finance_Team` View)
+  - `CineSlate_Crew_Scheduling_Dashboard` (Folder: `CineSlate_Crew_Scheduling_Dashboards` -> `CineSlate_Finance_Team`, `CineSlate_Scheduler_Team`, `CineSlate_Crew_Viewers` View)

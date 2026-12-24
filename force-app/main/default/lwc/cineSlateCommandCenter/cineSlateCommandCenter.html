@@ -1,0 +1,230 @@
+<template>
+    <div class="command-center-page">
+        <header class="hero-banner">
+            <div class="hero-copy">
+                <div class="eyebrow">CINESLATE 360 &bull; PRODUCTION OPERATIONS</div>
+                <h1 class="hero-title">Film Production Command Center</h1>
+                <p class="hero-subtitle">
+                    Unified scheduling overview, crew readiness, and real-time call sheets
+                    <template lwc:if={hasSummary}>
+                        &bull; {summary.timeZoneDisplayName}
+                    </template>
+                </p>
+            </div>
+            <div class="hero-actions">
+                <lightning-button
+                    variant="brand"
+                    label="Refresh All Data"
+                    icon-name="utility:refresh"
+                    onclick={handleRefreshAll}
+                    disabled={isRefreshing}>
+                </lightning-button>
+            </div>
+        </header>
+
+        <div class="quick-nav-strip">
+            <span class="nav-strip-label">Quick Navigation:</span>
+            <lightning-button label="Productions" icon-name="standard:record" data-object-api="Production__c" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Shoot Days" icon-name="standard:event" data-object-api="Shoot_Day__c" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Crew Members" icon-name="standard:groups" data-object-api="Crew_Member__c" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Assignments" icon-name="standard:shift" data-object-api="Assignment__c" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Locations" icon-name="standard:location" data-object-api="Location__c" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Location Bookings" icon-name="standard:resource_absence" data-object-api="Location_Booking__c" onclick={handleOpenObjectHome}></lightning-button>
+            <template lwc:if={canViewExpenses}>
+                <lightning-button label="Expenses" icon-name="standard:currency" data-object-api="Expense__c" onclick={handleOpenObjectHome}></lightning-button>
+            </template>
+            <lightning-button label="Reports" icon-name="standard:report" data-object-api="Report" onclick={handleOpenObjectHome}></lightning-button>
+            <lightning-button label="Dashboards" icon-name="standard:dashboard" data-object-api="Dashboard" onclick={handleOpenObjectHome}></lightning-button>
+        </div>
+
+        <template lwc:if={hasError}>
+            <div class="cc-error" role="alert">
+                <lightning-icon icon-name="utility:error" size="small" variant="inverse"></lightning-icon>
+                <span>{errorMessage}</span>
+            </div>
+        </template>
+
+        <template lwc:if={hasSummary}>
+            <section class="kpi-grid slds-grid slds-wrap slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                    <div class="kpi-card">
+                        <span class="kpi-label">Total Productions</span>
+                        <span class="kpi-value">{summary.totalProductions}</span>
+                        <span class="kpi-foot">{summary.activeProductions} currently in active phases</span>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                    <div class="kpi-card kpi-active">
+                        <span class="kpi-label">Active Productions</span>
+                        <span class="kpi-value">{summary.activeProductions}</span>
+                        <span class="kpi-foot">{summary.totalShootDays} total scheduled shoot days</span>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                    <div class="kpi-card kpi-shoot">
+                        <span class="kpi-label">Upcoming Shoot Days</span>
+                        <span class="kpi-value">{summary.upcomingShootDays}</span>
+                        <span class="kpi-foot">{summary.scheduledNextSevenDays} scheduled within next 7 days</span>
+                    </div>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-4">
+                    <div class="kpi-card kpi-crew">
+                        <span class="kpi-label">Crew Assignments</span>
+                        <span class="kpi-value">{summary.activeCrewAssignments}</span>
+                        <span class="kpi-foot">{summary.confirmedCrewAssignments} confirmed / checked-in</span>
+                    </div>
+                </div>
+            </section>
+
+            <template lwc:if={canViewBudget}>
+                <section class="budget-panel slds-card">
+                    <div class="panel-header">
+                        <div>
+                            <h2 class="panel-title">Executive Budget Overview</h2>
+                            <p class="panel-sub">Visible strictly to authorized Production Admin and Finance Controller roles</p>
+                        </div>
+                        <div class="utilization-chip">{utilizationPctDisplay} Utilized</div>
+                    </div>
+
+                    <div class="budget-metrics slds-grid slds-wrap slds-gutters_small">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 budget-stat">
+                            <span class="b-label">Total Budget</span>
+                            <span class="b-val">
+                                <lightning-formatted-number value={summary.totalBudget} format-style="currency"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 budget-stat">
+                            <span class="b-label">Actual Spend (Approved/Paid)</span>
+                            <span class="b-val">
+                                <lightning-formatted-number value={summary.totalActualSpend} format-style="currency"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 budget-stat">
+                            <span class="b-label">Pending Approval</span>
+                            <span class="b-val">
+                                <lightning-formatted-number value={summary.totalPendingExpenses} format-style="currency"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 budget-stat">
+                            <span class="b-label">Remaining Budget</span>
+                            <span class="b-val b-remaining">
+                                <lightning-formatted-number value={summary.totalRemainingBudget} format-style="currency"></lightning-formatted-number>
+                            </span>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5 budget-stat">
+                            <span class="b-label">Budget Alerts</span>
+                            <span class="b-val">{summary.budgetAlertCount} Productions</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track" aria-label="Overall budget utilization">
+                        <div class={utilizationFillClass} style={utilizationBarStyle}></div>
+                    </div>
+                </section>
+            </template>
+
+            <section class="overview-grid slds-grid slds-wrap slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-large-size_7-of-12">
+                    <div class="overview-card slds-card">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Productions &amp; Scheduling Overview</h2>
+                            <span class="count-tag">{summary.totalProductions}</span>
+                        </div>
+                        <template lwc:if={hasProductions}>
+                            <div class="table-scroll">
+                                <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                                    <thead>
+                                        <tr class="slds-line-height_reset">
+                                            <th scope="col">Production</th>
+                                            <th scope="col">Status</th>
+                                            <th scope="col">Days (Done/Total)</th>
+                                            <template lwc:if={canViewBudget}>
+                                                <th scope="col">Budget</th>
+                                                <th scope="col">Used</th>
+                                                <th scope="col">Alert</th>
+                                            </template>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={decoratedProductions} for:item="prod">
+                                            <tr key={prod.id}>
+                                                <td>
+                                                    <button
+                                                        type="button"
+                                                        class="slds-button slds-button_reset record-link"
+                                                        data-record-id={prod.id}
+                                                        data-object-api="Production__c"
+                                                        onclick={handleOpenRecord}>
+                                                        {prod.name}
+                                                    </button>
+                                                    <div class="sub-code">{prod.productionCode}</div>
+                                                </td>
+                                                <td>{prod.status}</td>
+                                                <td>{prod.shootProgress}</td>
+                                                <template lwc:if={canViewBudget}>
+                                                    <td>
+                                                        <lightning-formatted-number value={prod.totalBudget} format-style="currency"></lightning-formatted-number>
+                                                    </td>
+                                                    <td>{prod.utilizationLabel}</td>
+                                                    <td><span class={prod.alertBadgeClass}>{prod.alertLabel}</span></td>
+                                                </template>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="empty-note">No productions accessible for your current user.</p>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12">
+                    <div class="overview-card slds-card">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Upcoming Shoot Days Queue</h2>
+                            <span class="count-tag">{summary.upcomingShootDays}</span>
+                        </div>
+                        <template lwc:if={hasUpcomingShoots}>
+                            <div class="upcoming-list">
+                                <template for:each={decoratedUpcomingShoots} for:item="sd">
+                                    <div key={sd.id} class="upcoming-item">
+                                        <div class="up-top">
+                                            <button
+                                                type="button"
+                                                class="slds-button slds-button_reset record-link"
+                                                data-record-id={sd.id}
+                                                data-object-api="Shoot_Day__c"
+                                                onclick={handleOpenRecord}>
+                                                {sd.name}
+                                            </button>
+                                            <span class="up-status">{sd.status}</span>
+                                        </div>
+                                        <div class="up-meta">
+                                            {sd.shootDateIso} &bull; {sd.timeWindowLabel}
+                                            <template lwc:if={sd.isOvernight}>
+                                                &bull; Overnight
+                                            </template>
+                                        </div>
+                                        <div class="up-foot">
+                                            <span>{sd.productionName} &bull; {sd.locationName}</span>
+                                            <span>{sd.crewSummary}</span>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <p class="empty-note">No upcoming scheduled shoot days from today onward. Use the calendar below to review full monthly history.</p>
+                        </template>
+                    </div>
+                </div>
+            </section>
+        </template>
+
+        <section class="calendar-wrapper">
+            <c-cine-slate-shoot-calendar></c-cine-slate-shoot-calendar>
+        </section>
+    </div>
+</template>

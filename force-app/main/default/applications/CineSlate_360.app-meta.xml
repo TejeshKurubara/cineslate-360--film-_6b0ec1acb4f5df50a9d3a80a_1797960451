@@ -14,6 +14,7 @@
     <label>CineSlate 360</label>
     <navType>Standard</navType>
     <tabs>standard-home</tabs>
+    <tabs>CineSlate_Command_Center</tabs>
     <tabs>Production__c</tabs>
     <tabs>Shoot_Day__c</tabs>
     <tabs>Crew_Member__c</tabs>
