@@ -1,0 +1,308 @@
+<template>
+    <section class="calendar-shell slds-card">
+        <header class="calendar-header">
+            <div class="header-top">
+                <div class="title-group">
+                    <div class="brand-badge">
+                        <lightning-icon icon-name="standard:event" size="small" alternative-text="Shoot Calendar"></lightning-icon>
+                    </div>
+                    <div>
+                        <h2 class="calendar-title">CineSlate 360 Interactive Shoot Calendar</h2>
+                        <p class="calendar-subtitle">
+                            Live production call sheets &bull;
+                            <template lwc:if={timeZoneDisplayName}>
+                                {timeZoneDisplayName}
+                            </template>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="nav-controls">
+                    <lightning-button-group>
+                        <lightning-button label="Previous" icon-name="utility:chevronleft" onclick={handlePrev}></lightning-button>
+                        <lightning-button label="Today" onclick={handleToday}></lightning-button>
+                        <lightning-button label="Next" icon-name="utility:chevronright" icon-position="right" onclick={handleNext}></lightning-button>
+                    </lightning-button-group>
+
+                    <div class="period-label">{periodTitle}</div>
+
+                    <lightning-button-group>
+                        <lightning-button label="Month" variant={monthButtonVariant} onclick={handleViewMonth}></lightning-button>
+                        <lightning-button label="Week" variant={weekButtonVariant} onclick={handleViewWeek}></lightning-button>
+                    </lightning-button-group>
+
+                    <lightning-button
+                        label="Refresh"
+                        icon-name="utility:refresh"
+                        onclick={handleRefresh}
+                        disabled={isLoading}>
+                    </lightning-button>
+                </div>
+            </div>
+
+            <div class="filter-bar slds-grid slds-wrap slds-gutters_x-small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5">
+                    <lightning-combobox
+                        label="Production"
+                        value={selectedProductionId}
+                        options={productionOptions}
+                        onchange={handleProductionChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-5">
+                    <lightning-combobox
+                        label="Crew Member"
+                        value={selectedCrewMemberId}
+                        options={crewOptions}
+                        onchange={handleCrewChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-6">
+                    <lightning-combobox
+                        label="Shoot Status"
+                        value={selectedStatus}
+                        options={statusOptions}
+                        onchange={handleStatusChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-6">
+                    <lightning-input
+                        type="date"
+                        label="Jump to Date"
+                        value={focusDateIso}
+                        onchange={handleDateJump}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-4 filter-search-col">
+                    <lightning-input
+                        type="search"
+                        label="Search Shoot, Location, Scene, Crew"
+                        placeholder="e.g. Pier, Camera, Scene 12..."
+                        value={searchInput}
+                        onchange={handleSearchChange}>
+                    </lightning-input>
+                    <template lwc:if={hasActiveFilters}>
+                        <lightning-button
+                            variant="base"
+                            label="Reset"
+                            class="reset-btn"
+                            onclick={handleClearFilters}>
+                        </lightning-button>
+                    </template>
+                </div>
+            </div>
+
+            <div class="stats-legend-row">
+                <div class="quick-stats">
+                    <span class="stat-pill"><strong>{summaryStats.totalEvents}</strong> Shoot Days</span>
+                    <span class="stat-pill"><strong>{summaryStats.overnightCount}</strong> Overnight</span>
+                    <span class="stat-pill"><strong>{summaryStats.totalAssignments}</strong> Active Crew Slots</span>
+                    <span class="stat-pill"><strong>{summaryStats.distinctCrewCount}</strong> Distinct Crew</span>
+                </div>
+                <div class="status-legend" aria-label="Shoot status legend">
+                    <span class="legend-item"><i class="dot dot-scheduled"></i>Scheduled</span>
+                    <span class="legend-item"><i class="dot dot-in-progress"></i>In Progress</span>
+                    <span class="legend-item"><i class="dot dot-wrapped"></i>Wrapped</span>
+                    <span class="legend-item"><i class="dot dot-draft"></i>Draft</span>
+                    <span class="legend-item"><i class="dot dot-postponed"></i>Postponed</span>
+                    <span class="legend-item"><i class="dot dot-cancelled"></i>Cancelled</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="calendar-body">
+            <template lwc:if={isLoading}>
+                <div class="spinner-overlay">
+                    <lightning-spinner alternative-text="Loading shoot calendar" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={hasError}>
+                <div class="error-banner" role="alert">
+                    <lightning-icon icon-name="utility:error" size="small" variant="inverse"></lightning-icon>
+                    <span>{errorMessage}</span>
+                </div>
+            </template>
+
+            <div class="weekday-strip">
+                <template for:each={weekdayHeaders} for:item="dayHeader">
+                    <div key={dayHeader.key} class="weekday-cell">{dayHeader.label}</div>
+                </template>
+            </div>
+
+            <div class={gridClass}>
+                <template for:each={calendarDays} for:item="day">
+                    <div key={day.dateIso} class={day.cellClass}>
+                        <div class="day-cell-header">
+                            <span class="mobile-weekday">{day.weekdayShort}</span>
+                            <span class="day-number">{day.dayNumber}</span>
+                            <template lwc:if={day.isToday}>
+                                <span class="today-pill">Today</span>
+                            </template>
+                        </div>
+
+                        <div class="day-events">
+                            <template for:each={day.events} for:item="evt">
+                                <article
+                                    key={evt.cardKey}
+                                    class={evt.pillClass}
+                                    data-id={evt.id}
+                                    tabindex="0"
+                                    role="button"
+                                    onclick={handleSelectEvent}
+                                    onkeydown={handleEventKeyDown}>
+                                    <div class="event-top-row">
+                                        <span class="event-name" title={evt.name}>{evt.name}</span>
+                                        <template lwc:if={evt.isOvernight}>
+                                            <span class="overnight-tag" title="Overnight Shoot">Overnight</span>
+                                        </template>
+                                    </div>
+                                    <div class="event-meta-line">{evt.displayTime}</div>
+                                    <div class="event-meta-line event-prod" title={evt.productionName}>
+                                        {evt.productionName}
+                                    </div>
+                                    <div class="event-footer-row">
+                                        <span class="event-location" title={evt.locationName}>
+                                            {evt.locationName}
+                                        </span>
+                                        <span class="crew-count-chip">{evt.crewLabel}</span>
+                                    </div>
+                                </article>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <template lwc:if={showEmptyBanner}>
+                <div class="empty-state">
+                    <lightning-icon icon-name="utility:date_input" size="medium"></lightning-icon>
+                    <p class="empty-title">No shoot days scheduled in this window for the active filters.</p>
+                    <template lwc:if={hasActiveFilters}>
+                        <lightning-button label="Clear All Filters" onclick={handleClearFilters}></lightning-button>
+                    </template>
+                </div>
+            </template>
+        </div>
+
+        <template lwc:if={selectedEvent}>
+            <section
+                role="dialog"
+                tabindex="-1"
+                aria-modal="true"
+                class="slds-modal slds-fade-in-open detail-modal"
+                onclick={handleCloseModal}>
+                <div class="slds-modal__container" onclick={handleModalContainerClick}>
+                    <header class="slds-modal__header modal-navy-header">
+                        <button
+                            class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                            title="Close"
+                            onclick={handleCloseModal}>
+                            <lightning-icon icon-name="utility:close" size="small" variant="inverse"></lightning-icon>
+                            <span class="slds-assistive-text">Close</span>
+                        </button>
+                        <div class="modal-title-wrap">
+                            <span class={selectedEvent.badgeClass}>{selectedEvent.status}</span>
+                            <h2 class="slds-text-heading_medium modal-heading">{selectedEvent.name}</h2>
+                        </div>
+                        <p class="modal-sub">
+                            {selectedEvent.productionName} &bull; Day {selectedEvent.dayNumber} ({selectedEvent.unitLabel})
+                        </p>
+                    </header>
+
+                    <div class="slds-modal__content slds-p-around_medium modal-body">
+                        <div class="detail-grid slds-grid slds-wrap slds-gutters_small">
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 detail-box">
+                                <span class="detail-label">Call Window</span>
+                                <span class="detail-val">
+                                    {selectedEvent.shootDateIso} &bull; {selectedEvent.timeWindowLabel}
+                                </span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 detail-box">
+                                <span class="detail-label">Primary Location</span>
+                                <span class="detail-val">{selectedEvent.locationName}</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 detail-box">
+                                <span class="detail-label">Scenes Scheduled</span>
+                                <span class="detail-val">{selectedEvent.sceneNumbers}</span>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 detail-box">
+                                <span class="detail-label">Active Crew Count</span>
+                                <span class="detail-val">{selectedEvent.activeCrewCount}</span>
+                            </div>
+                            <template lwc:if={selectedEvent.weatherBackupPlan}>
+                                <div class="slds-col slds-size_1-of-1 detail-box">
+                                    <span class="detail-label">Weather / Backup Plan</span>
+                                    <span class="detail-val">{selectedEvent.weatherBackupPlan}</span>
+                                </div>
+                            </template>
+                            <template lwc:if={selectedEvent.shootNotes}>
+                                <div class="slds-col slds-size_1-of-1 detail-box">
+                                    <span class="detail-label">Shoot Notes</span>
+                                    <span class="detail-val">{selectedEvent.shootNotes}</span>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="crew-roster-section">
+                            <h3 class="roster-heading">Crew Assignments ({selectedEventAssignments.length})</h3>
+                            <template lwc:if={hasSelectedAssignments}>
+                                <div class="roster-list">
+                                    <template for:each={selectedEventAssignments} for:item="asn">
+                                        <div key={asn.id} class={asn.rowClass}>
+                                            <div class="crew-primary">
+                                                <button
+                                                    type="button"
+                                                    data-record-id={asn.crewMemberId}
+                                                    data-object-api="Crew_Member__c"
+                                                    onclick={handleNavigateRecord}
+                                                    class="slds-button slds-button_reset crew-link">
+                                                    {asn.crewMemberName}
+                                                </button>
+                                                <span class="crew-role">{asn.roleOnDay} &bull; {asn.department}</span>
+                                            </div>
+                                            <div class="crew-shift">
+                                                <span>{asn.timeWindowLabel}</span>
+                                                <span class="asn-status-pill">{asn.status}</span>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else>
+                                <p class="no-crew-msg">No crew assignments linked to this Shoot Day yet.</p>
+                            </template>
+                        </div>
+                    </div>
+
+                    <footer class="slds-modal__footer modal-footer-actions">
+                        <template lwc:if={selectedEvent.productionId}>
+                            <lightning-button
+                                label="Open Production"
+                                data-record-id={selectedEvent.productionId}
+                                data-object-api="Production__c"
+                                onclick={handleNavigateRecord}>
+                            </lightning-button>
+                        </template>
+                        <template lwc:if={selectedEvent.locationId}>
+                            <lightning-button
+                                label="Open Location"
+                                data-record-id={selectedEvent.locationId}
+                                data-object-api="Location__c"
+                                onclick={handleNavigateRecord}>
+                            </lightning-button>
+                        </template>
+                        <lightning-button
+                            variant="brand"
+                            label="Open Shoot Day Record"
+                            data-record-id={selectedEvent.id}
+                            data-object-api="Shoot_Day__c"
+                            onclick={handleNavigateRecord}>
+                        </lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" onclick={handleCloseModal}></div>
+        </template>
+    </section>
+</template>

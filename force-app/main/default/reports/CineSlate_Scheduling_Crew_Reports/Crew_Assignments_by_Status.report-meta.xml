@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <chart>
+        <backgroundColor1>#FFFFFF</backgroundColor1>
+        <backgroundColor2>#FFFFFF</backgroundColor2>
+        <backgroundFadeDir>Diagonal</backgroundFadeDir>
+        <chartSummaries>
+            <axisBinding>y</axisBinding>
+            <column>RowCount</column>
+        </chartSummaries>
+        <chartType>VerticalColumn</chartType>
+        <enableHoverLabels>false</enableHoverLabels>
+        <expandOthers>true</expandOthers>
+        <groupingColumn>Crew_Member__c.Assignments__r$Status__c</groupingColumn>
+        <location>CHART_BOTTOM</location>
+        <showAxisLabels>true</showAxisLabels>
+        <showPercentage>false</showPercentage>
+        <showTotal>false</showTotal>
+        <showValues>true</showValues>
+        <size>Medium</size>
+        <summaryAxisRange>Auto</summaryAxisRange>
+        <textColor>#000000</textColor>
+        <textSize>12</textSize>
+        <title>Crew Assignments by Status</title>
+        <titleColor>#000000</titleColor>
+        <titleSize>18</titleSize>
+    </chart>
+    <columns>
+        <field>Crew_Member__c$Name</field>
+    </columns>
+    <columns>
+        <field>Crew_Member__c.Assignments__r$Name</field>
+    </columns>
+    <columns>
+        <field>Crew_Member__c.Assignments__r$Shoot_Day__c</field>
+    </columns>
+    <columns>
+        <field>Crew_Member__c.Assignments__r$Role_On_Day__c</field>
+    </columns>
+    <columns>
+        <field>Crew_Member__c.Assignments__r$Department__c</field>
+    </columns>
+    <columns>
+        <field>Crew_Member__c.Assignments__r$Shoot_Date__c</field>
+    </columns>
+    <description>Analyzes crew assignment lifecycle counts across Proposed, Confirmed, Checked In, Completed, Cancelled, and No-Show states.</description>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Crew_Member__c.Assignments__r$Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Crew Assignments by Status</name>
+    <params>
+        <name>co</name>
+        <value>1</value>
+    </params>
+    <reportType>CineSlate_Crew_With_Assignments__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <timeFrameFilter>
+        <dateColumn>Crew_Member__c$CreatedDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

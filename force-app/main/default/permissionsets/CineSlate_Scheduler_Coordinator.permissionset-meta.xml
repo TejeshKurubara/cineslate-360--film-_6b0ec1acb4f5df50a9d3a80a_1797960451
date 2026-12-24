@@ -4,6 +4,10 @@
         <application>CineSlate_360</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>CineSlateCalendarController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Scheduler and Coordinator access: manage Shoot Days, Assignments, Locations, Location Bookings, and draft/submit Expenses without approval or budget edit access.</description>
     <fieldPermissions>
         <editable>false</editable>
@@ -557,6 +561,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Expense__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>CineSlate_Command_Center</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

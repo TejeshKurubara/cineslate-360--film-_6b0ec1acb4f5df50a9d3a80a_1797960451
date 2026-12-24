@@ -4,6 +4,10 @@
         <application>CineSlate_360</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>CineSlateCalendarController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>CineSlate_Approve_Expenses</name>
@@ -561,6 +565,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Expense__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>CineSlate_Command_Center</tab>
         <visibility>Visible</visibility>
     </tabSettings>
     <tabSettings>

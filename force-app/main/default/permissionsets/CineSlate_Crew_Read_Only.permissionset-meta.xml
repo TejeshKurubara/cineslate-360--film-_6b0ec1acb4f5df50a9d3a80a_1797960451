@@ -4,6 +4,10 @@
         <application>CineSlate_360</application>
         <visible>true</visible>
     </applicationVisibilities>
+    <classAccesses>
+        <apexClass>CineSlateCalendarController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <description>Read-only schedule and assignment viewer with zero Expense access and all financial/compensation/PII fields hidden.</description>
     <fieldPermissions>
         <editable>false</editable>
@@ -478,6 +482,10 @@
     </tabSettings>
     <tabSettings>
         <tab>Location_Booking__c</tab>
+        <visibility>Visible</visibility>
+    </tabSettings>
+    <tabSettings>
+        <tab>CineSlate_Command_Center</tab>
         <visibility>Visible</visibility>
     </tabSettings>
 </PermissionSet>
