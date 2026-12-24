@@ -1,14 +1,14 @@
 # CineSlate 360 – Data Dictionary (`Milestones 1 & 2`)
 
-> **Deployment Status:** `Succeeded` (M1: `0AfgL00000jUFSjSAO`, `0AfgL00000jUM9GSAW`, `0AfgL00000jUV1HSAW`, `0AfgL00000jUqDlSAK`, `0AfgL00000jUvq9SAC`; M2B: `0AfgL00000jVVFKSA4`; M2C: `0AfgL00000jVmsrSAC`, `0AfgL00000jVrEESA0`; M2D: `0AfgL00000jVrMISA0`, `0AfgL00000jVzjdSAC`, `0AfgL00000jW2ETSA0`) | **API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Booking Object API Name:** `Location_Booking__c` (non-conflicting; preserves existing Train Booking `Booking__c`).
+> **Deployment Status:** `Succeeded` (M1: `0AfgL00000jUFSjSAO`, `0AfgL00000jUM9GSAW`, `0AfgL00000jUV1HSAW`, `0AfgL00000jUqDlSAK`, `0AfgL00000jUvq9SAC`; M2B: `0AfgL00000jVVFKSA4`; M2C: `0AfgL00000jVmsrSAC`, `0AfgL00000jVrEESA0`; M2D: `0AfgL00000jVrMISA0`, `0AfgL00000jVzjdSAC`, `0AfgL00000jW2ETSA0`; Deliverable #4 Phase B Draft: `0AfgL00000jlonRSAQ`) | **API Version:** `68.0` (`Winter '27`) | **Target Org Alias:** `CineSlateDev` | **Booking Object API Name:** `Location_Booking__c` (non-conflicting; preserves existing Train Booking `Booking__c`).
 
 ## Verified Deployed Component Summary
 - **Lightning Application (`1`):** `CineSlate_360` (`CineSlate 360`, Standard Navigation, `#1B2234` header branding, 10 tabs: `Home`, `Production__c`, `Shoot_Day__c`, `Crew_Member__c`, `Assignment__c`, `Location__c`, `Location_Booking__c`, `Expense__c`, `Reports`, `Dashboards`; visible in all 4 `CineSlate_*` Permission Sets)
 - **Custom Objects (`7`):** `Production__c`, `Location__c`, `Crew_Member__c`, `Shoot_Day__c`, `Assignment__c`, `Expense__c`, `Location_Booking__c` (`enableReports=true`, `enableSearch=true`, `enableActivities=true`, `enableHistory=true` verified on all 7)
-- **Custom Fields (`114` Total = `108` M1 + `6` M2B):** `Production__c` (`19`), `Location__c` (`17`), `Crew_Member__c` (`15`), `Shoot_Day__c` (`17`), `Assignment__c` (`12`), `Expense__c` (`19`), `Location_Booking__c` (`15`)
+- **Custom Fields (`118` Total = `108` M1 + `6` M2B + `4` Deliverable #4 Phase B):** `Production__c` (`19`), `Location__c` (`17`), `Crew_Member__c` (`15`), `Shoot_Day__c` (`21`), `Assignment__c` (`12`), `Expense__c` (`19`), `Location_Booking__c` (`15`)
 - **Relationships & Calculations:** `6` Master-Detail (`writeRequiresMasterRead=true`), `9` Lookup (`+1`: `Expense__c.Assigned_Approver__c`), `6` Roll-Up Summaries, `8` Formulas (`+1`: `Shoot_Day__c.Call_Sheet_Due_Tomorrow__c`; `Estimated_Pay__c` and `Estimated_Total_Cost__c` configured with `BlankAsBlank`), `17` Picklists (`+1`: `Production__c.Budget_Alert_Status__c`)
-- **UI & Validation:** `23` active Validation Rules, `7` Page Layouts (`Expense Layout` includes `RelatedProcessHistoryList`), `7` Compact Layouts, `7` Custom Tabs
-- **Workflow Automation & Native Approvals (`M2`):** `7` Deployed Flows (`5 Active`: `Crew_Email_Normalization`, `Shoot_Day_Prep`, `Expense_Submission_Prep` v2, `Production_Budget_Control` v2, `Expense_Approval_Sync`; `2 Draft`: `Assignment_Clash_Prevention`, `Shoot_Day_Call_Sheet_Reminder`), `1` Active Approval Process (`Expense__c.CineSlate_Expense_Approval`), `10` Workflow Field Updates, `3` Workflow Email Alerts (`3` Inactive gated Workflow Email Rules), `1` Custom Notification Type (`CineSlate_Alert_Notification`), `1` Email Folder + `5` Classic Text Email Templates
+- **UI & Validation:** `23` active Validation Rules, `7` Page Layouts (`Expense Layout` includes `RelatedProcessHistoryList`; `Shoot Day Layout` exposes `Call_Sheet_Email_*` tracking read-only), `7` Compact Layouts, `7` Custom Tabs
+- **Workflow Automation & Native Approvals (`M2` + Deliverable #4 Phase B):** `9` Deployed Flows (`5 Active`: `Crew_Email_Normalization`, `Shoot_Day_Prep`, `Expense_Submission_Prep` v2, `Production_Budget_Control` v2, `Expense_Approval_Sync`; `1 Active Scheduled Bell`: `Shoot_Day_Call_Sheet_Reminder` v5; `3 Draft`: `Assignment_Clash_Prevention`, `CineSlate_Call_Sheet_Email_Prep`, `CineSlate_Shoot_Day_Call_Sheet_Email`), `1` Active Approval Process (`Expense__c.CineSlate_Expense_Approval`), `10` Workflow Field Updates, `3` Workflow Email Alerts (`3` Inactive gated Workflow Email Rules), `1` Custom Notification Type (`CineSlate_Alert_Notification`), `1` Email Folder + `5` Classic Text Email Templates
 - **Security & Sharing:** `4` Permission Sets (`CineSlate_Production_Admin` assigned solely to the authenticated Project Owner), `3` Public Groups, `5` Sharing Criteria Rules (`3` on `Production__c`, `1` on `Crew_Member__c`, `1` on `Location__c`), `1` Custom Permission (`CineSlate_Approve_Expenses`). Runtime user-mode security verification is documented in [Milestone_1_Security_Test_Report.md](./Milestone_1_Security_Test_Report.md) and [Milestone_2_Final_Test_Report.md](./Milestone_2_Final_Test_Report.md).
 
 ## 1. Custom Objects Overview
@@ -130,6 +130,10 @@
 | `Call_Sheet_Reminder_Sent__c` | Call Sheet Reminder Sent | Checkbox | Default: `false` (`trackHistory=true`) | M2B | Automation state flag preventing duplicate call sheet reminders; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
 | `Call_Sheet_Reminder_Sent_At__c` | Call Sheet Reminder Sent At | DateTime | Optional | M2B | Timestamp when reminder notifications dispatched successfully; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
 | `Call_Sheet_Due_Tomorrow__c` | Call Sheet Due Tomorrow | Formula (Checkbox) | Optional | M2B | Formula identifying tomorrow unsent `Scheduled` shoots: `ISPICKVAL(Status__c, "Scheduled") && NOT(Call_Sheet_Reminder_Sent__c) && Shoot_Date__c = TODAY() + 1`. |
+| `Call_Sheet_Email_Sent__c` | Call Sheet Email Sent | Checkbox | Default: `false` (`trackHistory=true`) | Deliv #4 | Automation state flag confirming pre-shoot call-sheet email BCC dispatch succeeded (`false` resets automatically on forward reschedule); Admin/Finance/Scheduler Read-Only, Crew Hidden. |
+| `Call_Sheet_Email_Sent_At__c` | Call Sheet Email Sent At | DateTime | Optional (`trackHistory=true`) | Deliv #4 | UTC timestamp recorded when `CineSlate_Shoot_Day_Call_Sheet_Email` completes BCC dispatch; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
+| `Call_Sheet_Email_Recipient_Count__c` | Call Sheet Email Recipient Count | Number(4, 0) | Default: `0` | Deliv #4 | Count of distinct verified crew email recipients included in BCC dispatch; Admin/Finance/Scheduler Read-Only, Crew Hidden. |
+| `Call_Sheet_Email_Status__c` | Call Sheet Email Status | Text(255) | Optional (`trackHistory=true`) | Deliv #4 | Audit summary (`Queued (24h Before Start)`, `Sent (...)`, `Partial Dispatch (...)`, `Skipped ...`, `Cancelled / Unscheduled`, `Rescheduled / Details Updated - Requeued`, or `Failed: ...`); Admin/Finance/Scheduler Read-Only, Crew Hidden. |
 
 **Validation Rules on `Shoot_Day__c`:**
 - `Valid_Day_Number` (Display: `Day_Number__c`): `Day_Number__c <= 0` → *"Day Number must be at least 1."*
@@ -304,3 +308,16 @@
 - **Dynamic Dashboards (`<dashboardType>LoggedInUser</dashboardType>`):**
   - `CineSlate_Executive_Dashboard` & `CineSlate_Budget_Monitoring_Dashboard` (Folder: `CineSlate_Executive_Finance_Dashboards` -> `CineSlate_Finance_Team` View)
   - `CineSlate_Crew_Scheduling_Dashboard` (Folder: `CineSlate_Crew_Scheduling_Dashboards` -> `CineSlate_Finance_Team`, `CineSlate_Scheduler_Team`, `CineSlate_Crew_Viewers` View)
+
+---
+
+## 7. Deliverable #4 Layer Additions (Call-Sheet Email Automation — Phase D Permanently `Active`)
+
+| Component / Asset | API Name | Status (Post-Phase D) | Primary Responsibility |
+| :--- | :--- | :--- | :--- |
+| Call-Sheet Email Prep Flow | `CineSlate_Call_Sheet_Email_Prep` | **`Active`** (`301gL00002PijWfQAJ`) | Sets `Queued (24h Before Start)` / `Cancelled / Unscheduled` and resets `Call_Sheet_Email_*` audit fields on forward reschedule or reopen (`Shoot_Date__c`, `Start_Time__c`, `End_Time__c`, `Primary_Location__c`, `Status__c`). |
+| Call-Sheet 24h Email Dispatch Flow | `CineSlate_Shoot_Day_Call_Sheet_Email` | **`Active`** (`301gL00002PijoPQAR`) | Re-queries live `Shoot_Day__c`/`Production__c`/`Location__c`/`Assignment__c`/`Crew_Member__c`, excludes `Cancelled`/`No-Show`/inactive/`.invalid`/`.example`, deduplicates normalized addresses, dispatches via `CallSheetBccSender` (`25`-BCC chunked `SingleEmailMessage`), and persists `CineSlate Call Sheet Email Ledger` `Task`. |
+| Late Assignment Email Flow | `CineSlate_Assignment_Late_Call_Sheet_Email` | **`Active`** (`301gL00002Pik1JQAR`) | Delegates newly eligible late crew assignments on upcoming already-emailed `Scheduled` Shoot Days to `CallSheetEmailDispatcher` without resending to previously notified crew. |
+| BCC-Only Email Helper | `CallSheetBccSender` (+ `Test`) | Deployed (`Active`, `98%` cov.) | Invocable helper calling `Messaging.SingleEmailMessage.setBccAddresses(...)` (`25` BCC max/message, zero exposed `To`/`CC`). |
+| Late Assignment Dispatcher | `CallSheetEmailDispatcher` (+ `Test`) | Deployed (`Active`, `92.73%` cov.) | Bulk-safe invocable delta dispatcher reading/updating the Shoot Day ledger `Task`, enforcing exclusions, dedupe, and `dryRunOnly` support. |
+| Supporting Email Audit Fields | `Shoot_Day__c.Call_Sheet_Email_*` (`4` fields) | Deployed (`Active`) | Separate tracking state preserving `Call_Sheet_Reminder_Sent__c` and `CineSlate_Shoot_Day_Call_Sheet_Reminder` v5 (`Active`). Read-only for `Admin`/`Finance`/`Scheduler`; hidden from `Crew Read Only`. |

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Sheet_Email_Status__c</fullName>
+    <description>Audit status tracking queued, sent, skipped, cancelled, rescheduled, or partial/failed call-sheet email execution.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>System-managed call-sheet email dispatch audit status.</inlineHelpText>
+    <label>Call Sheet Email Status</label>
+    <length>255</length>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

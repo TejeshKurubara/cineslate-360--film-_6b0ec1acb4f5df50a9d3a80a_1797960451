@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Sheet_Email_Recipient_Count__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Count of deduplicated active crew email recipients included in the latest pre-shoot call-sheet email dispatch.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Number of verified crew email recipients notified via BCC for this Shoot Day.</inlineHelpText>
+    <label>Call Sheet Email Recipient Count</label>
+    <precision>4</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

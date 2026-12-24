@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>68.0</apiVersion>
+    <assignments>
+        <name>Mark_Cancelled_Or_Unscheduled</name>
+        <label>Mark Cancelled or Unscheduled</label>
+        <locationX>314</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Cancelled / Unscheduled</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Mark_Queued_For_Email</name>
+        <label>Mark Queued For Email</label>
+        <locationX>578</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Queued (24h Before Start)</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Reset_Email_Dispatch_For_Reschedule</name>
+        <label>Reset Email Dispatch For Reschedule</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Sent__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Sent_At__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Recipient_Count__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>$Record.Call_Sheet_Email_Status__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Rescheduled / Details Updated - Requeued</stringValue>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Evaluate_Call_Sheet_Email_State</name>
+        <label>Evaluate Call Sheet Email State</label>
+        <locationX>314</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>No Email State Change Needed</defaultConnectorLabel>
+        <rules>
+            <name>Rescheduled_Or_Updated_Future_Shoot</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxShouldResetDispatchedEmail</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Reset_Email_Dispatch_For_Reschedule</targetReference>
+            </connector>
+            <label>Rescheduled or Updated Future Shoot</label>
+        </rules>
+        <rules>
+            <name>Moved_Away_From_Scheduled</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsUnscheduledWithUnsentEmail</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Mark_Cancelled_Or_Unscheduled</targetReference>
+            </connector>
+            <label>Moved Away From Scheduled</label>
+        </rules>
+        <rules>
+            <name>Entered_Scheduled_Queue</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsEligibleToMarkQueued</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Mark_Queued_For_Email</targetReference>
+            </connector>
+            <label>Entered Scheduled Queue</label>
+        </rules>
+    </decisions>
+    <description>Before-Save companion flow for Shoot_Day__c that preserves CineSlate_Shoot_Day_Prep v1 while managing email dispatch state on scheduling, cancellation/postponement, and forward schedule/location changes. Deployed in Draft pending controlled Phase C verification.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxIsEligibleToMarkQueued</name>
+        <dataType>Boolean</dataType>
+        <expression>ISPICKVAL({!$Record.Status__c}, "Scheduled") &amp;&amp; {!$Record.Call_Sheet_Email_Sent__c} = FALSE &amp;&amp; NOT(ISBLANK({!$Record.Start_Time__c})) &amp;&amp; {!$Record.Start_Time__c} &gt; NOW() &amp;&amp; (ISNEW() || ISCHANGED({!$Record.Status__c}) || ISCHANGED({!$Record.Start_Time__c}) || ISCHANGED({!$Record.Shoot_Date__c}) || ISBLANK({!$Record.Call_Sheet_Email_Status__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>fxIsUnscheduledWithUnsentEmail</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISNEW()) &amp;&amp; NOT(ISPICKVAL({!$Record.Status__c}, "Scheduled")) &amp;&amp; {!$Record.Call_Sheet_Email_Sent__c} = FALSE &amp;&amp; ISCHANGED({!$Record.Status__c})</expression>
+    </formulas>
+    <formulas>
+        <name>fxShouldResetDispatchedEmail</name>
+        <dataType>Boolean</dataType>
+        <expression>NOT(ISNEW()) &amp;&amp; {!$Record.Call_Sheet_Email_Sent__c} = TRUE &amp;&amp; ISPICKVAL({!$Record.Status__c}, "Scheduled") &amp;&amp; NOT(ISBLANK({!$Record.Start_Time__c})) &amp;&amp; {!$Record.Start_Time__c} &gt; NOW() &amp;&amp; (ISCHANGED({!$Record.Shoot_Date__c}) || ISCHANGED({!$Record.Start_Time__c}) || ISCHANGED({!$Record.End_Time__c}) || ISCHANGED({!$Record.Primary_Location__c}) || ISCHANGED({!$Record.Status__c}))</expression>
+    </formulas>
+    <interviewLabel>CineSlate Call Sheet Email Prep {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CineSlate Call Sheet Email Prep</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>188</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Evaluate_Call_Sheet_Email_State</targetReference>
+        </connector>
+        <object>Shoot_Day__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>
