@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Dispatch_Late_Call_Sheet_Delta</name>
+        <label>Dispatch Late Call-Sheet Delta</label>
+        <locationX>50</locationX>
+        <locationY>395</locationY>
+        <actionName>CallSheetEmailDispatcher</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>assignmentId</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>CallSheetEmailDispatcher</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <decisions>
+        <name>Check_Assignment_Became_Eligible</name>
+        <label>Check Assignment Became Eligible</label>
+        <locationX>182</locationX>
+        <locationY>287</locationY>
+        <defaultConnectorLabel>No Eligibility Change</defaultConnectorLabel>
+        <rules>
+            <name>Newly_Assigned_Or_Restored_Crew</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>fxIsNewlyEligibleAssignment</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Dispatch_Late_Call_Sheet_Delta</targetReference>
+            </connector>
+            <label>Newly Assigned or Restored Crew</label>
+        </rules>
+    </decisions>
+    <description>Record-Triggered After-Save Flow on Assignment__c delegating bulk-safe late-assignment delta dispatch to CallSheetEmailDispatcher when a crew member is assigned to an upcoming Scheduled Shoot Day whose initial -24h call sheet was already sent. Never resends to crew already recorded in the Shoot Day ledger and never conflicts with M3 before-save AssignmentTrigger validation.</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>fxIsNewlyEligibleAssignment</name>
+        <dataType>Boolean</dataType>
+        <expression>ISNEW() || {!$Record.Crew_Member__c} != {!$Record__Prior.Crew_Member__c} || {!$Record.Shoot_Day__c} != {!$Record__Prior.Shoot_Day__c} || ISPICKVAL({!$Record__Prior.Status__c}, "Cancelled") || ISPICKVAL({!$Record__Prior.Status__c}, "No-Show")</expression>
+    </formulas>
+    <interviewLabel>CineSlate Assignment Late Call Sheet Email {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>CineSlate Assignment Late Call Sheet Email</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>56</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Assignment_Became_Eligible</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Shoot_Day__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Crew_Member__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Cancelled</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>No-Show</stringValue>
+            </value>
+        </filters>
+        <object>Assignment__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

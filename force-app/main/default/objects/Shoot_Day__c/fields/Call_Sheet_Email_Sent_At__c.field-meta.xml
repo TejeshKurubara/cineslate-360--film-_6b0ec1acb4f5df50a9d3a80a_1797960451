@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Call_Sheet_Email_Sent_At__c</fullName>
+    <description>Timestamp when the pre-shoot call-sheet email dispatch completed cleanly.</description>
+    <inlineHelpText>System-managed DateTime recording when pre-shoot call-sheet emails were dispatched.</inlineHelpText>
+    <label>Call Sheet Email Sent At</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>DateTime</type>
+</CustomField>

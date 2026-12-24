@@ -404,6 +404,26 @@
         <field>Shoot_Day__c.Call_Sheet_Due_Tomorrow__c</field>
         <readable>false</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Shoot_Day__c.Call_Sheet_Email_Sent__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Shoot_Day__c.Call_Sheet_Email_Sent_At__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Shoot_Day__c.Call_Sheet_Email_Recipient_Count__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>Shoot_Day__c.Call_Sheet_Email_Status__c</field>
+        <readable>false</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>CineSlate Crew Read Only</label>
     <objectPermissions>
